@@ -1,0 +1,1343 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GradeMaster — Objectif Moyenne</title>
+    <link rel="manifest" href="manifest.json">
+    <meta name="theme-color" content="#0b0f19">
+    <style>
+        :root {
+            --bg: #0b0f19;
+            --card: #151b2b;
+            --card-hover: #1e2642;
+            --text: #e2e8f0;
+            --text-muted: #64748b;
+            --accent: #8b5cf6;
+            --accent2: #ec4899;
+            --success: #10b981;
+            --warning: #f59e0b;
+            --danger: #ef4444;
+            --info: #3b82f6;
+            --border: #1e293b;
+            --shadow: 0 25px 50px -12px rgba(0,0,0,0.6);
+            --radius: 16px;
+        }
+
+        [data-theme="light"] {
+            --bg: #f1f5f9;
+            --card: #ffffff;
+            --card-hover: #f8fafc;
+            --text: #0f172a;
+            --text-muted: #64748b;
+            --border: #e2e8f0;
+            --shadow: 0 25px 50px -12px rgba(0,0,0,0.12);
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Segoe UI', system-ui, sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            min-height: 100vh;
+            padding: 30px 40px;
+            transition: background 0.3s, color 0.3s;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        /* ===== HEADER ===== */
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+        .header-brand h1 {
+            font-size: 1.6rem;
+            font-weight: 800;
+            background: linear-gradient(135deg, var(--accent), var(--accent2));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        .header-brand p {
+            color: var(--text-muted);
+            font-size: 0.85rem;
+            margin-top: 2px;
+        }
+        .header-actions {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+        }
+        .theme-btn, .icon-btn {
+            background: var(--card);
+            border: 1px solid var(--border);
+            color: var(--text);
+            padding: 10px 16px;
+            border-radius: var(--radius);
+            cursor: pointer;
+            font-size: 1.2rem;
+            transition: all 0.2s;
+        }
+        .icon-btn { font-size: 0.85rem; font-weight: 700; display:flex; align-items:center; gap:6px; }
+        .theme-btn:hover, .icon-btn:hover {
+            border-color: var(--accent);
+            transform: scale(1.05);
+        }
+        .save-indicator {
+            font-size: 0.75rem;
+            color: var(--success);
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            opacity: 0;
+            transition: opacity 0.3s;
+        }
+        .save-indicator.show { opacity: 1; }
+
+        /* ===== HERO GOAL SECTION ===== */
+        .goal-hero {
+            background: linear-gradient(135deg, rgba(139,92,246,0.08), rgba(236,72,153,0.08));
+            border: 1px solid rgba(139,92,246,0.2);
+            border-radius: 24px;
+            padding: 40px;
+            margin-bottom: 30px;
+            position: relative;
+            overflow: hidden;
+        }
+        .goal-hero::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            right: -20%;
+            width: 400px;
+            height: 400px;
+            background: radial-gradient(circle, rgba(139,92,246,0.15), transparent 70%);
+            pointer-events: none;
+        }
+        .goal-hero-header {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 25px;
+        }
+        .goal-hero-header h2 {
+            font-size: 1.5rem;
+            font-weight: 800;
+        }
+        .goal-hero-header .badge {
+            background: linear-gradient(135deg, var(--accent), var(--accent2));
+            color: white;
+            padding: 6px 14px;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: 700;
+        }
+
+        .goal-hero-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+            align-items: start;
+        }
+
+        /* Left: inputs */
+        .goal-inputs-hero {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 16px;
+        }
+        .input-hero {
+            background: var(--card);
+            border: 2px solid var(--border);
+            border-radius: 14px;
+            padding: 16px 20px;
+            transition: all 0.2s;
+        }
+        .input-hero:focus-within {
+            border-color: var(--accent);
+            box-shadow: 0 0 0 4px rgba(139,92,246,0.1);
+        }
+        .input-hero label {
+            display: block;
+            color: var(--text-muted);
+            font-size: 0.8rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-bottom: 8px;
+        }
+        .input-hero input {
+            width: 100%;
+            background: transparent;
+            border: none;
+            color: var(--text);
+            font-size: 1.6rem;
+            font-weight: 800;
+            font-family: inherit;
+            outline: none;
+        }
+        .input-hero input::placeholder {
+            color: var(--text-muted);
+            font-weight: 400;
+            font-size: 1.2rem;
+        }
+
+        .goal-sync-row {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            margin-top: 16px;
+            flex-wrap: wrap;
+        }
+        .goal-sync-btn {
+            background: linear-gradient(135deg, var(--accent), var(--accent2));
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 12px;
+            cursor: pointer;
+            font-size: 0.9rem;
+            font-weight: 700;
+            transition: all 0.2s;
+            box-shadow: 0 8px 25px rgba(139,92,246,0.3);
+            white-space: nowrap;
+        }
+        .goal-sync-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 12px 35px rgba(139,92,246,0.4);
+        }
+        .goal-pending-pill {
+            background: var(--card);
+            border: 1px solid var(--border);
+            padding: 10px 18px;
+            border-radius: 30px;
+            font-size: 0.9rem;
+            color: var(--text-muted);
+        }
+        .goal-pending-pill span {
+            color: var(--warning);
+            font-weight: 700;
+        }
+
+        /* Right: result */
+        .goal-result-hero {
+            background: var(--card);
+            border-radius: 20px;
+            padding: 28px;
+            border: 1px solid var(--border);
+            min-height: 180px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+        .goal-result-hero.empty {
+            align-items: center;
+            text-align: center;
+        }
+        .goal-result-hero.empty .result-icon {
+            font-size: 3rem;
+            margin-bottom: 12px;
+            opacity: 0.5;
+        }
+        .goal-result-hero.empty p {
+            color: var(--text-muted);
+            font-size: 1rem;
+        }
+
+        .result-hero-title {
+            font-size: 1.1rem;
+            font-weight: 700;
+            margin-bottom: 12px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .result-hero-title.success { color: var(--success); }
+        .result-hero-title.danger { color: var(--danger); }
+        .result-hero-title.info { color: var(--info); }
+
+        .result-hero-big {
+            font-size: 3rem;
+            font-weight: 800;
+            background: linear-gradient(135deg, var(--accent), var(--accent2));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin: 8px 0;
+        }
+        .result-hero-big.danger {
+            background: linear-gradient(135deg, var(--danger), #f87171);
+            -webkit-background-clip: text;
+            background-clip: text;
+        }
+        .result-hero-big.success {
+            background: linear-gradient(135deg, var(--success), #34d399);
+            -webkit-background-clip: text;
+            background-clip: text;
+        }
+
+        .result-hero-sub {
+            color: var(--text-muted);
+            font-size: 0.95rem;
+            line-height: 1.6;
+        }
+        .result-hero-sub strong {
+            color: var(--text);
+        }
+        .result-hero-detail {
+            margin-top: 14px;
+            padding-top: 14px;
+            border-top: 1px solid var(--border);
+            font-size: 0.9rem;
+            color: var(--text-muted);
+        }
+        .result-hero-detail span {
+            color: var(--accent);
+            font-weight: 700;
+        }
+
+        /* ===== COMPACT STATS BAR ===== */
+        .stats-bar {
+            display: flex;
+            gap: 16px;
+            margin-bottom: 25px;
+            flex-wrap: wrap;
+            align-items: center;
+        }
+        .stat-pill {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 30px;
+            padding: 10px 20px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 0.9rem;
+            transition: all 0.2s;
+        }
+        .stat-pill:hover {
+            border-color: var(--accent);
+        }
+        .stat-pill .val {
+            font-weight: 800;
+            font-size: 1.1rem;
+        }
+        .stat-pill .val.accent { color: var(--accent); }
+        .stat-pill .val.success { color: var(--success); }
+        .stat-pill .val.info { color: var(--info); }
+        .stat-pill .val.warning { color: var(--warning); }
+
+        .snapshot-btn {
+            background: var(--card);
+            border: 1px solid var(--accent);
+            color: var(--accent);
+            border-radius: 30px;
+            padding: 10px 20px;
+            font-size: 0.85rem;
+            font-weight: 700;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            transition: all 0.2s;
+        }
+        .snapshot-btn:hover {
+            background: var(--accent);
+            color: white;
+        }
+
+        /* ===== GAUGE (small, inline) ===== */
+        .gauge-inline {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .gauge-inline svg {
+            width: 40px;
+            height: 40px;
+            transform: rotate(-90deg);
+        }
+        .gauge-inline .gauge-bg {
+            fill: none;
+            stroke: var(--border);
+            stroke-width: 6;
+        }
+        .gauge-inline .gauge-fill {
+            fill: none;
+            stroke: url(#gaugeGrad);
+            stroke-width: 6;
+            stroke-linecap: round;
+            transition: stroke-dashoffset 0.8s ease;
+        }
+
+        /* ===== COURSES SECTION (discrete) ===== */
+        .courses-section {
+            margin-bottom: 20px;
+        }
+        .courses-section-header {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 16px;
+            cursor: pointer;
+            padding: 8px 0;
+            user-select: none;
+        }
+        .courses-section-header:hover .toggle-icon {
+            color: var(--accent);
+        }
+        .toggle-icon {
+            font-size: 1rem;
+            color: var(--text-muted);
+            transition: transform 0.2s;
+        }
+        .toggle-icon.collapsed {
+            transform: rotate(-90deg);
+        }
+        .courses-section-header h3 {
+            font-size: 1rem;
+            font-weight: 600;
+            color: var(--text-muted);
+        }
+        .courses-section-header .count {
+            margin-left: auto;
+            font-size: 0.8rem;
+            color: var(--text-muted);
+            background: var(--card);
+            padding: 4px 12px;
+            border-radius: 20px;
+        }
+        .courses-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+            gap: 14px;
+            transition: all 0.3s;
+        }
+        .courses-grid.collapsed {
+            display: none;
+        }
+        .course-card {
+            background: var(--card);
+            border-radius: 14px;
+            padding: 18px;
+            border: 1px solid var(--border);
+            transition: all 0.2s;
+            position: relative;
+        }
+        .course-card:hover {
+            border-color: var(--accent);
+        }
+        .course-card.pending {
+            border-style: dashed;
+            border-color: var(--warning);
+            opacity: 0.8;
+        }
+        .course-card.pending::after {
+            content: '🔒';
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            font-size: 0.9rem;
+        }
+        .course-name {
+            font-weight: 600;
+            font-size: 0.9rem;
+            margin-bottom: 4px;
+            padding-right: 20px;
+        }
+        .course-meta {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 10px;
+        }
+        .course-tag {
+            font-size: 0.75rem;
+            color: var(--text-muted);
+            background: var(--bg);
+            padding: 3px 8px;
+            border-radius: 6px;
+        }
+        .course-grade-row {
+            display: flex;
+            align-items: baseline;
+            gap: 6px;
+            margin-bottom: 8px;
+        }
+        .course-grade-val {
+            font-size: 1.8rem;
+            font-weight: 800;
+        }
+        .course-grade-val.pending-val {
+            color: var(--text-muted);
+            font-size: 1.4rem;
+        }
+        .course-grade-max {
+            color: var(--text-muted);
+            font-size: 0.9rem;
+        }
+        .course-bar-bg {
+            height: 6px;
+            background: var(--bg);
+            border-radius: 3px;
+            overflow: hidden;
+            margin-bottom: 10px;
+        }
+        .course-bar-fill {
+            height: 100%;
+            border-radius: 3px;
+            transition: width 0.4s ease;
+        }
+        .course-bar-fill.high { background: var(--success); }
+        .course-bar-fill.mid { background: var(--warning); }
+        .course-bar-fill.low { background: var(--danger); }
+        .course-bar-fill.locked { background: var(--text-muted); opacity: 0.3; }
+
+        .course-input {
+            width: 100%;
+            background: var(--bg);
+            border: 1px solid var(--border);
+            color: var(--text);
+            padding: 8px 12px;
+            border-radius: 8px;
+            font-size: 0.85rem;
+            font-family: inherit;
+            margin-bottom: 6px;
+        }
+        .course-input:focus {
+            outline: none;
+            border-color: var(--accent);
+        }
+        .course-input:disabled {
+            opacity: 0.4;
+            cursor: not-allowed;
+        }
+        .pending-toggle-mini {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 0.8rem;
+            color: var(--text-muted);
+            cursor: pointer;
+            margin-top: 4px;
+        }
+        .pending-toggle-mini input {
+            accent-color: var(--warning);
+            cursor: pointer;
+        }
+        .pending-toggle-mini:hover {
+            color: var(--warning);
+        }
+        .course-delete {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            background: none;
+            border: none;
+            color: var(--text-muted);
+            cursor: pointer;
+            font-size: 0.9rem;
+            opacity: 0;
+            transition: opacity 0.2s;
+        }
+        .course-card:hover .course-delete {
+            opacity: 1;
+        }
+        .course-delete:hover {
+            color: var(--danger);
+        }
+
+        .btn-add {
+            background: var(--card);
+            border: 2px dashed var(--border);
+            color: var(--text-muted);
+            padding: 14px;
+            border-radius: 14px;
+            cursor: pointer;
+            font-size: 0.9rem;
+            font-weight: 600;
+            width: 100%;
+            margin-top: 10px;
+            transition: all 0.2s;
+        }
+        .btn-add:hover {
+            border-color: var(--accent);
+            color: var(--accent);
+        }
+
+        .grade-badge {
+            display: inline-flex;
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 0.75rem;
+            font-weight: 700;
+            color: white;
+        }
+        .grade-A { background: var(--success); }
+        .grade-B { background: var(--info); }
+        .grade-C { background: var(--warning); }
+        .grade-D { background: var(--danger); }
+
+        /* ===== HISTORY SECTION ===== */
+        .history-list {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+        .history-empty {
+            color: var(--text-muted);
+            font-size: 0.9rem;
+            padding: 20px;
+            text-align: center;
+            background: var(--card);
+            border-radius: 14px;
+            border: 1px dashed var(--border);
+        }
+        .history-item {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            padding: 14px 18px;
+            display: flex;
+            align-items: center;
+            gap: 16px;
+        }
+        .history-item .h-date {
+            font-size: 0.8rem;
+            color: var(--text-muted);
+            min-width: 140px;
+        }
+        .history-item .h-avg {
+            font-size: 1.2rem;
+            font-weight: 800;
+            color: var(--accent);
+            min-width: 70px;
+        }
+        .history-item .h-detail {
+            font-size: 0.8rem;
+            color: var(--text-muted);
+            flex: 1;
+        }
+        .history-item .h-note {
+            font-size: 0.8rem;
+            color: var(--text);
+            font-style: italic;
+        }
+        .history-del {
+            background: none;
+            border: none;
+            color: var(--text-muted);
+            cursor: pointer;
+            font-size: 0.9rem;
+        }
+        .history-del:hover { color: var(--danger); }
+        .history-actions {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 16px;
+            flex-wrap: wrap;
+        }
+        .history-actions .icon-btn {
+            font-size: 0.8rem;
+        }
+
+        @media (max-width: 1000px) {
+            .goal-hero-grid { grid-template-columns: 1fr; }
+            .goal-inputs-hero { grid-template-columns: 1fr; }
+            body { padding: 20px; }
+            .history-item { flex-wrap: wrap; }
+        }
+    </style>
+</head>
+<body>
+    <svg width="0" height="0" style="position:absolute">
+        <defs>
+            <linearGradient id="gaugeGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+                <stop offset="0%" style="stop-color:#ef4444"/>
+                <stop offset="50%" style="stop-color:#f59e0b"/>
+                <stop offset="100%" style="stop-color:#10b981"/>
+            </linearGradient>
+        </defs>
+    </svg>
+
+    <div class="container">
+        <!-- HEADER -->
+        <div class="header">
+            <div class="header-brand">
+                <h1>🎓 GradeMaster</h1>
+                <p>L1 — Calculateur de moyenne</p>
+            </div>
+            <div class="header-actions">
+                <span class="save-indicator" id="saveIndicator">💾 Sauvegardé</span>
+                <button class="icon-btn" onclick="exportData()" title="Exporter une sauvegarde">⬇️ Export</button>
+                <button class="icon-btn" onclick="document.getElementById('importFile').click()" title="Importer une sauvegarde">⬆️ Import</button>
+                <input type="file" id="importFile" accept="application/json" style="display:none" onchange="importData(event)">
+                <button class="theme-btn" onclick="toggleTheme()">🌙</button>
+            </div>
+        </div>
+
+        <!-- ===== HERO: OBJECTIF (PREMIER, GROS, EMPHASE) ===== -->
+        <div class="goal-hero">
+            <div class="goal-hero-header">
+                <h2>🎯 Quelle note me faut-il ?</h2>
+                <span class="badge">SIMULATEUR</span>
+            </div>
+            <div class="goal-hero-grid">
+                <div>
+                    <div class="goal-inputs-hero">
+                        <div class="input-hero">
+                            <label>🎯 Moyenne visée</label>
+                            <input type="number" id="targetAverage" min="0" max="20" step="0.01" value="12" oninput="calculateGoal(); saveState();" placeholder="/20">
+                        </div>
+                        <div class="input-hero">
+                            <label>📋 Matières restantes</label>
+                            <input type="number" id="remainingCourses" min="0" value="0" oninput="calculateGoal(); saveState();" placeholder="nb">
+                        </div>
+                        <div class="input-hero">
+                            <label>⚖️ Crédits/matière</label>
+                            <input type="number" id="remainingCredits" min="0" step="0.5" value="2" oninput="calculateGoal(); saveState();" placeholder="crédits">
+                        </div>
+                    </div>
+                    <div class="goal-sync-row">
+                        <button class="goal-sync-btn" onclick="syncPendingToGoal()">
+                            🔄 Synchroniser avec les matières verrouillées
+                        </button>
+                        <div class="goal-pending-pill">
+                            🔒 <span id="pendingCount">0</span> matière(s) — <span id="pendingCredits">0</span> crédit(s)
+                        </div>
+                    </div>
+                </div>
+                <div class="goal-result-hero" id="goalResultHero">
+                    <div class="result-icon">📊</div>
+                    <p>Rentre ta moyenne visée et coche les matières<br>"à venir" pour voir ce qu'il te faut.</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- ===== STATS BAR (compact) ===== -->
+        <div class="stats-bar">
+            <div class="stat-pill">
+                <span>Moyenne</span>
+                <span class="val accent" id="currentAverage">0.00</span>
+                <span>/20</span>
+                <span id="gradeBadge"><span class="grade-badge grade-D">-</span></span>
+            </div>
+            <div class="stat-pill">
+                <span>S1</span>
+                <span class="val info" id="avgS1">0.00</span>
+            </div>
+            <div class="stat-pill">
+                <span>S2</span>
+                <span class="val warning" id="avgS2">0.00</span>
+            </div>
+            <div class="stat-pill">
+                <span>Crédits</span>
+                <span class="val success" id="totalCredits">0</span>
+            </div>
+            <div class="stat-pill gauge-inline">
+                <svg viewBox="0 0 40 40">
+                    <circle class="gauge-bg" cx="20" cy="20" r="16"/>
+                    <circle class="gauge-fill" id="gaugeFill" cx="20" cy="20" r="16" 
+                        stroke-dasharray="100.5" stroke-dashoffset="100.5"/>
+                </svg>
+            </div>
+            <button class="snapshot-btn" onclick="saveSnapshot()">📌 Enregistrer dans l'historique</button>
+        </div>
+
+        <!-- ===== COURSES (discret, pliable) ===== -->
+        <div class="courses-section">
+            <div class="courses-section-header" onclick="toggleSection('s1')">
+                <span class="toggle-icon" id="toggleS1">▼</span>
+                <h3>📚 Semestre 1 — Licence 1</h3>
+                <span class="count"><span id="headerAvgS1">0.00</span> / 20</span>
+            </div>
+            <div class="courses-grid" id="gridS1"></div>
+        </div>
+
+        <div class="courses-section">
+            <div class="courses-section-header" onclick="toggleSection('s2')">
+                <span class="toggle-icon" id="toggleS2">▼</span>
+                <h3>📖 Semestre 2 — Licence 1</h3>
+                <span class="count"><span id="headerAvgS2">0.00</span> / 20</span>
+            </div>
+            <div class="courses-grid" id="gridS2"></div>
+            <button class="btn-add" onclick="addCourse()">+ Ajouter une matière</button>
+        </div>
+
+        <!-- ===== HISTORIQUE ===== -->
+        <div class="courses-section">
+            <div class="courses-section-header" onclick="toggleSection('hist')">
+                <span class="toggle-icon" id="toggleHist">▼</span>
+                <h3>🕒 Historique des relevés</h3>
+                <span class="count" id="histCount">0</span>
+            </div>
+            <div id="gridHist">
+                <div class="history-actions">
+                    <button class="icon-btn" onclick="clearHistory()">🗑️ Vider l'historique</button>
+                </div>
+                <div class="history-list" id="historyList"></div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const STORAGE_KEY = 'grademaster_state_v1';
+        const HISTORY_KEY = 'grademaster_history_v1';
+
+        let nextId = 1;
+        let courses = [];
+        let history = [];
+        let isDark = true;
+
+        const defaultCourses = [
+            { semester: 1, name: 'Basic English', credits: 2, grade: 10.80, pending: false },
+            { semester: 1, name: 'Technical English', credits: 2, grade: 11.00, pending: false },
+            { semester: 1, name: 'Expression Technics', credits: 2, grade: 15.05, pending: false },
+            { semester: 1, name: 'General Algebra', credits: 2, grade: 16.30, pending: false },
+            { semester: 1, name: 'Analysis 1', credits: 2, grade: 13.00, pending: false },
+            { semester: 1, name: 'Statistics & Probabilities', credits: 2, grade: 17.00, pending: false },
+            { semester: 1, name: 'Electrostatics & Electrokinetics', credits: 2, grade: 20.00, pending: false },
+            { semester: 1, name: 'Geometric Optics', credits: 1, grade: 14.05, pending: false },
+            { semester: 1, name: 'Analogic Electronic', credits: 2, grade: 12.00, pending: false },
+            { semester: 1, name: 'Digital Electronic', credits: 2, grade: 17.50, pending: false },
+            { semester: 1, name: 'Computers Architecture', credits: 2, grade: 12.06, pending: false },
+            { semester: 1, name: 'IT Networks', credits: 2, grade: 11.00, pending: false },
+            { semester: 1, name: 'Operating Systems and Office tools', credits: 3, grade: 18.00, pending: false },
+            { semester: 1, name: 'Theory of languages and compilation', credits: 2, grade: 12.80, pending: false },
+            { semester: 1, name: 'Static Algorithms', credits: 2, grade: 14.15, pending: false },
+            { semester: 2, name: 'General Accounting', credits: 2, grade: 12.80, pending: false },
+            { semester: 2, name: 'Financial management', credits: 2, grade: 13.00, pending: false },
+            { semester: 2, name: 'Linear algebra', credits: 2, grade: 16.00, pending: false },
+            { semester: 2, name: 'Analysis II', credits: 2, grade: 11.00, pending: false },
+            { semester: 2, name: 'Scientific computing (Python)', credits: 2, grade: 17.00, pending: false },
+            { semester: 2, name: 'Advanced word processing & VBA', credits: 3, grade: 13.00, pending: false },
+            { semester: 2, name: 'Project management systems', credits: 2, grade: 17.30, pending: false },
+            { semester: 2, name: 'Introduction to web programming', credits: 2, grade: 17.75, pending: false },
+            { semester: 2, name: 'JavaScript', credits: 2, grade: 17.75, pending: false },
+            { semester: 2, name: 'Web design (project)', credits: 2, grade: 16.00, pending: false },
+            { semester: 2, name: 'Dynamic Algorithms & Data Structure', credits: 2, grade: 19.00, pending: false },
+            { semester: 2, name: 'Programmation C', credits: 2, grade: 14.60, pending: false },
+            { semester: 2, name: 'Python Programming', credits: 2, grade: 12.40, pending: false },
+            { semester: 2, name: 'Tutored project (Python and C)', credits: 3, grade: 14.00, pending: false },
+        ];
+
+        /* ===== PERSISTENCE ===== */
+        function saveState() {
+            try {
+                const state = {
+                    nextId,
+                    courses,
+                    target: document.getElementById('targetAverage').value,
+                    remainingCourses: document.getElementById('remainingCourses').value,
+                    remainingCredits: document.getElementById('remainingCredits').value,
+                    isDark
+                };
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+                flashSaveIndicator();
+            } catch (e) {
+                console.error('Sauvegarde impossible', e);
+            }
+        }
+
+        function flashSaveIndicator() {
+            const el = document.getElementById('saveIndicator');
+            el.classList.add('show');
+            clearTimeout(window._saveTimeout);
+            window._saveTimeout = setTimeout(() => el.classList.remove('show'), 1200);
+        }
+
+        function loadState() {
+            try {
+                const raw = localStorage.getItem(STORAGE_KEY);
+                if (!raw) return false;
+                const state = JSON.parse(raw);
+                if (!state.courses || !state.courses.length) return false;
+                courses = state.courses;
+                nextId = state.nextId || (Math.max(...courses.map(c => c.id)) + 1);
+                document.getElementById('targetAverage').value = state.target ?? 12;
+                document.getElementById('remainingCourses').value = state.remainingCourses ?? 0;
+                document.getElementById('remainingCredits').value = state.remainingCredits ?? 2;
+                if (state.isDark === false) {
+                    isDark = true;
+                    toggleTheme();
+                }
+                return true;
+            } catch (e) {
+                console.error('Chargement impossible', e);
+                return false;
+            }
+        }
+
+        function loadHistory() {
+            try {
+                const raw = localStorage.getItem(HISTORY_KEY);
+                history = raw ? JSON.parse(raw) : [];
+            } catch (e) {
+                history = [];
+            }
+        }
+
+        function saveHistory() {
+            localStorage.setItem(HISTORY_KEY, JSON.stringify(history));
+        }
+
+        function saveSnapshot() {
+            const average = parseFloat(document.getElementById('currentAverage').textContent) || 0;
+            const avgS1 = parseFloat(document.getElementById('avgS1').textContent) || 0;
+            const avgS2 = parseFloat(document.getElementById('avgS2').textContent) || 0;
+            const totalCredits = document.getElementById('totalCredits').textContent;
+            const g = getGradeLetter(average);
+            const note = prompt('Note ou commentaire pour ce relevé (optionnel) :', '') || '';
+
+            history.unshift({
+                date: new Date().toISOString(),
+                average, avgS1, avgS2, totalCredits,
+                mention: g.letter,
+                note
+            });
+            saveHistory();
+            renderHistory();
+        }
+
+        function deleteHistoryEntry(idx) {
+            history.splice(idx, 1);
+            saveHistory();
+            renderHistory();
+        }
+
+        function clearHistory() {
+            if (!history.length) return;
+            if (!confirm('Vider tout l\'historique ?')) return;
+            history = [];
+            saveHistory();
+            renderHistory();
+        }
+
+        function renderHistory() {
+            const list = document.getElementById('historyList');
+            document.getElementById('histCount').textContent = history.length;
+            if (!history.length) {
+                list.innerHTML = '<div class="history-empty">Aucun relevé sauvegardé. Clique sur "📌 Enregistrer dans l\'historique" pour garder une trace de ta moyenne actuelle.</div>';
+                return;
+            }
+            list.innerHTML = history.map((h, idx) => {
+                const d = new Date(h.date);
+                const dateStr = d.toLocaleDateString('fr-FR', { day: '2-digit', month: '2-digit', year: 'numeric' }) + ' ' + d.toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' });
+                return `
+                    <div class="history-item">
+                        <span class="h-date">${dateStr}</span>
+                        <span class="h-avg">${h.average.toFixed(2)}</span>
+                        <span class="h-detail">S1: ${h.avgS1.toFixed(2)} · S2: ${h.avgS2.toFixed(2)} · ${h.totalCredits} crédits · <span class="grade-badge grade-${h.mention[0]}">${h.mention}</span></span>
+                        ${h.note ? `<span class="h-note">"${escapeHtml(h.note)}"</span>` : ''}
+                        <button class="history-del" onclick="deleteHistoryEntry(${idx})" title="Supprimer">✕</button>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function escapeHtml(str) {
+            const div = document.createElement('div');
+            div.textContent = str;
+            return div.innerHTML;
+        }
+
+        function exportData() {
+            const payload = {
+                exportedAt: new Date().toISOString(),
+                state: JSON.parse(localStorage.getItem(STORAGE_KEY) || 'null'),
+                history
+            };
+            const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = 'grademaster_sauvegarde_' + new Date().toISOString().slice(0,10) + '.json';
+            a.click();
+            URL.revokeObjectURL(url);
+        }
+
+        function importData(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = (e) => {
+                try {
+                    const payload = JSON.parse(e.target.result);
+                    if (payload.state) {
+                        localStorage.setItem(STORAGE_KEY, JSON.stringify(payload.state));
+                    }
+                    if (payload.history) {
+                        localStorage.setItem(HISTORY_KEY, JSON.stringify(payload.history));
+                    }
+                    alert('Import réussi. La page va se recharger.');
+                    location.reload();
+                } catch (err) {
+                    alert('Fichier invalide.');
+                }
+            };
+            reader.readAsText(file);
+            event.target.value = '';
+        }
+
+        /* ===== EXISTING APP LOGIC (avec sauvegarde auto ajoutée) ===== */
+        function toggleTheme() {
+            isDark = !isDark;
+            document.body.setAttribute('data-theme', isDark ? '' : 'light');
+            document.querySelector('.theme-btn').textContent = isDark ? '🌙' : '☀️';
+            saveState();
+        }
+
+        function toggleSection(sem) {
+            const key = sem.toUpperCase() === 'HIST' ? 'Hist' : sem.toUpperCase();
+            const grid = sem === 'hist' ? document.getElementById('gridHist') : document.getElementById('grid' + key);
+            const icon = document.getElementById('toggle' + key);
+            grid.classList.toggle('collapsed');
+            icon.classList.toggle('collapsed');
+        }
+
+        function getGradeLetter(average) {
+            if (average >= 16) return { letter: 'A+', class: 'grade-A' };
+            if (average >= 14) return { letter: 'A', class: 'grade-A' };
+            if (average >= 12) return { letter: 'B+', class: 'grade-B' };
+            if (average >= 11) return { letter: 'B', class: 'grade-B' };
+            if (average >= 10) return { letter: 'C+', class: 'grade-C' };
+            if (average >= 9) return { letter: 'C', class: 'grade-C' };
+            return { letter: 'D', class: 'grade-D' };
+        }
+
+        function getBarClass(grade) {
+            if (grade >= 14) return 'high';
+            if (grade >= 10) return 'mid';
+            return 'low';
+        }
+
+        function init() {
+            const loaded = loadState();
+            if (!loaded) {
+                defaultCourses.forEach(c => {
+                    courses.push({ id: nextId++, semester: c.semester, name: c.name, credits: c.credits, grade: c.grade, pending: c.pending });
+                });
+            }
+            loadHistory();
+            renderAll();
+            renderHistory();
+            calculateStats();
+            updatePendingInfo();
+            calculateGoal();
+            if (!loaded) saveState();
+        }
+
+        function addCourse(semester = 2) {
+            const course = { id: nextId++, semester, name: '', credits: 2, grade: '', pending: false };
+            courses.push(course);
+            const grid = semester === 1 ? document.getElementById('gridS1') : document.getElementById('gridS2');
+            const div = document.createElement('div');
+            div.innerHTML = renderCard(course);
+            grid.appendChild(div.firstElementChild);
+            calculateStats();
+            updatePendingInfo();
+            calculateGoal();
+            saveState();
+        }
+
+        function deleteCourse(id) {
+            courses = courses.filter(c => c.id !== id);
+            const el = document.getElementById('course-' + id);
+            if (el) el.remove();
+            calculateStats();
+            updatePendingInfo();
+            calculateGoal();
+            saveState();
+        }
+
+        function togglePending(id) {
+            const course = courses.find(c => c.id === id);
+            if (!course) return;
+            course.pending = !course.pending;
+
+            const card = document.getElementById('course-' + id);
+            if (!card) return;
+
+            if (course.pending) {
+                card.classList.add('pending');
+            } else {
+                card.classList.remove('pending');
+            }
+
+            const gradeVal = card.querySelector('.course-grade-val');
+            const gradeMax = card.querySelector('.course-grade-max');
+            const barFill = card.querySelector('.course-bar-fill');
+            const noteInput = card.querySelector('.note-input');
+
+            if (course.pending) {
+                if (gradeVal) {
+                    gradeVal.textContent = '?';
+                    gradeVal.classList.add('pending-val');
+                }
+                if (gradeMax) gradeMax.style.display = 'none';
+                if (barFill) {
+                    barFill.className = 'course-bar-fill locked';
+                    barFill.style.width = '100%';
+                }
+                if (noteInput) {
+                    noteInput.disabled = true;
+                    noteInput.value = '';
+                    noteInput.placeholder = 'À venir';
+                }
+            } else {
+                const hasGrade = course.grade !== '' && !isNaN(course.grade);
+                if (gradeVal) {
+                    gradeVal.textContent = hasGrade ? course.grade.toFixed(2) : '—';
+                    gradeVal.classList.remove('pending-val');
+                }
+                if (gradeMax) gradeMax.style.display = '';
+                if (barFill) {
+                    barFill.className = 'course-bar-fill ' + (hasGrade ? getBarClass(course.grade) : 'low');
+                    barFill.style.width = hasGrade ? (course.grade / 20 * 100) + '%' : '0%';
+                }
+                if (noteInput) {
+                    noteInput.disabled = false;
+                    noteInput.placeholder = 'Note';
+                    if (hasGrade) noteInput.value = course.grade;
+                }
+            }
+
+            calculateStats();
+            updatePendingInfo();
+            calculateGoal();
+            saveState();
+        }
+
+        function updateCourseGrade(id, value) {
+            const course = courses.find(c => c.id === id);
+            if (!course || course.pending) return;
+            course.grade = value === '' ? '' : parseFloat(value);
+
+            const card = document.getElementById('course-' + id);
+            if (!card) return;
+
+            const hasGrade = course.grade !== '' && !isNaN(course.grade);
+            const gradeVal = card.querySelector('.course-grade-val');
+            const barFill = card.querySelector('.course-bar-fill');
+
+            if (gradeVal) gradeVal.textContent = hasGrade ? course.grade.toFixed(2) : '—';
+            if (barFill) {
+                barFill.className = 'course-bar-fill ' + (hasGrade ? getBarClass(course.grade) : 'low');
+                barFill.style.width = hasGrade ? (course.grade / 20 * 100) + '%' : '0%';
+            }
+
+            calculateStats();
+            calculateGoal();
+            saveState();
+        }
+
+        function updateCourseName(id, value) {
+            const course = courses.find(c => c.id === id);
+            if (course) course.name = value;
+            saveState();
+        }
+
+        function updateCourseCredits(id, value) {
+            const course = courses.find(c => c.id === id);
+            if (course) {
+                course.credits = parseFloat(value) || 0;
+                const card = document.getElementById('course-' + id);
+                if (card) {
+                    const tag = card.querySelector('.course-tag');
+                    if (tag) tag.textContent = '⚖️ ' + course.credits + ' crédits';
+                }
+                calculateStats();
+                updatePendingInfo();
+                calculateGoal();
+                saveState();
+            }
+        }
+
+        function renderAll() {
+            const s1 = courses.filter(c => c.semester === 1);
+            const s2 = courses.filter(c => c.semester === 2);
+            document.getElementById('gridS1').innerHTML = s1.map(course => renderCard(course)).join('');
+            document.getElementById('gridS2').innerHTML = s2.map(course => renderCard(course)).join('');
+        }
+
+        function renderCard(course) {
+            const hasGrade = course.grade !== '' && !isNaN(course.grade);
+            const barClass = hasGrade ? getBarClass(course.grade) : 'low';
+            const barWidth = hasGrade ? (course.grade / 20 * 100) + '%' : '0%';
+            const gradeDisplay = hasGrade ? course.grade.toFixed(2) : '—';
+            const pendingClass = course.pending ? 'pending' : '';
+            const inputDisabled = course.pending ? 'disabled' : '';
+            const inputValue = course.pending ? '' : (hasGrade ? course.grade : '');
+            const inputPlaceholder = course.pending ? 'À venir' : 'Note';
+            const gradeValClass = course.pending ? 'pending-val' : '';
+            const gradeText = course.pending ? '?' : gradeDisplay;
+            const maxDisplay = course.pending ? 'style="display:none"' : '';
+            const barClassFinal = course.pending ? 'locked' : barClass;
+            const barWidthFinal = course.pending ? '100%' : barWidth;
+
+            return `
+                <div class="course-card ${pendingClass}" id="course-${course.id}">
+                    <button class="course-delete" onclick="deleteCourse(${course.id})" title="Supprimer">✕</button>
+                    <div class="course-name">${course.name || 'Nouvelle matière'}</div>
+                    <div class="course-meta">
+                        <span class="course-tag">⚖️ ${course.credits} crédits</span>
+                    </div>
+                    <div class="course-grade-row">
+                        <span class="course-grade-val ${gradeValClass}">${gradeText}</span>
+                        <span class="course-grade-max" ${maxDisplay}>/ 20</span>
+                    </div>
+                    <div class="course-bar-bg">
+                        <div class="course-bar-fill ${barClassFinal}" style="width:${barWidthFinal}"></div>
+                    </div>
+                    <input type="text" class="course-input" placeholder="Nom" value="${course.name}" 
+                        oninput="updateCourseName(${course.id}, this.value)">
+                    <input type="number" class="course-input" style="margin-top:4px" min="0" step="0.5" value="${course.credits}" 
+                        oninput="updateCourseCredits(${course.id}, this.value)">
+                    <input type="number" class="course-input note-input" style="margin-top:4px" min="0" max="20" step="0.01" 
+                        placeholder="${inputPlaceholder}" value="${inputValue}" ${inputDisabled}
+                        oninput="updateCourseGrade(${course.id}, this.value)">
+                    <label class="pending-toggle-mini" onclick="event.preventDefault(); togglePending(${course.id})">
+                        <input type="checkbox" ${course.pending ? 'checked' : ''}>
+                        <span>Examen à venir</span>
+                    </label>
+                </div>
+            `;
+        }
+
+        function updateGauge(average) {
+            const circumference = 2 * Math.PI * 16;
+            const offset = circumference - (average / 20) * circumference;
+            document.getElementById('gaugeFill').style.strokeDashoffset = offset;
+        }
+
+        function calculateStats() {
+            const valid = courses.filter(c => !c.pending && c.grade !== '' && !isNaN(c.grade) && c.credits > 0);
+            const weightedSum = valid.reduce((sum, c) => sum + (c.grade * c.credits), 0);
+            const totalCredits = valid.reduce((sum, c) => sum + c.credits, 0);
+            const average = totalCredits > 0 ? weightedSum / totalCredits : 0;
+
+            const s1 = courses.filter(c => c.semester === 1 && !c.pending && c.grade !== '' && !isNaN(c.grade) && c.credits > 0);
+            const s1Sum = s1.reduce((sum, c) => sum + (c.grade * c.credits), 0);
+            const s1Cred = s1.reduce((sum, c) => sum + c.credits, 0);
+            const avgS1 = s1Cred > 0 ? s1Sum / s1Cred : 0;
+
+            const s2 = courses.filter(c => c.semester === 2 && !c.pending && c.grade !== '' && !isNaN(c.grade) && c.credits > 0);
+            const s2Sum = s2.reduce((sum, c) => sum + (c.grade * c.credits), 0);
+            const s2Cred = s2.reduce((sum, c) => sum + c.credits, 0);
+            const avgS2 = s2Cred > 0 ? s2Sum / s2Cred : 0;
+
+            document.getElementById('currentAverage').textContent = average.toFixed(2);
+            document.getElementById('totalCredits').textContent = totalCredits;
+            document.getElementById('avgS1').textContent = avgS1.toFixed(2);
+            document.getElementById('avgS2').textContent = avgS2.toFixed(2);
+            document.getElementById('headerAvgS1').textContent = avgS1.toFixed(2);
+            document.getElementById('headerAvgS2').textContent = avgS2.toFixed(2);
+
+            const g = getGradeLetter(average);
+            document.getElementById('gradeBadge').innerHTML = `<span class="grade-badge ${g.class}">${g.letter}</span>`;
+            updateGauge(average);
+        }
+
+        function updatePendingInfo() {
+            const pending = courses.filter(c => c.pending);
+            const count = pending.length;
+            const credits = pending.reduce((sum, c) => sum + c.credits, 0);
+            document.getElementById('pendingCount').textContent = count;
+            document.getElementById('pendingCredits').textContent = credits;
+        }
+
+        function syncPendingToGoal() {
+            const pending = courses.filter(c => c.pending);
+            const count = pending.length;
+            const avgCredits = count > 0 ? pending.reduce((sum, c) => sum + c.credits, 0) / count : 2;
+
+            document.getElementById('remainingCourses').value = count;
+            document.getElementById('remainingCredits').value = avgCredits > 0 ? avgCredits.toFixed(1) : 2;
+            calculateGoal();
+            saveState();
+        }
+
+        function calculateGoal() {
+            const target = parseFloat(document.getElementById('targetAverage').value) || 0;
+            const remCourses = parseInt(document.getElementById('remainingCourses').value) || 0;
+            const remCredits = parseFloat(document.getElementById('remainingCredits').value) || 0;
+
+            const valid = courses.filter(c => !c.pending && c.grade !== '' && !isNaN(c.grade) && c.credits > 0);
+            const weightedSum = valid.reduce((sum, c) => sum + (c.grade * c.credits), 0);
+            const totalCredits = valid.reduce((sum, c) => sum + c.credits, 0);
+            const currentAvg = totalCredits > 0 ? weightedSum / totalCredits : 0;
+
+            const hero = document.getElementById('goalResultHero');
+
+            if (totalCredits === 0) {
+                hero.className = 'goal-result-hero empty';
+                hero.innerHTML = `
+                    <div class="result-icon">📊</div>
+                    <p>Aucune note validée.<br>Coche les matières passées et entre tes notes.</p>`;
+                return;
+            }
+
+            const remTotalCredits = remCourses * remCredits;
+            const futureCredits = totalCredits + remTotalCredits;
+
+            if (futureCredits === 0 || remCourses === 0) {
+                hero.className = 'goal-result-hero';
+                const g = getGradeLetter(currentAvg);
+                hero.innerHTML = `
+                    <div class="result-hero-title info">📊 Situation Actuelle</div>
+                    <div class="result-hero-big" style="font-size:2.5rem;background:linear-gradient(135deg,var(--text),var(--text-muted));-webkit-background-clip:text;background-clip:text;">${currentAvg.toFixed(2)}<span style="font-size:1rem;color:var(--text-muted)"> / 20</span></div>
+                    <div class="result-hero-sub">Mention actuelle : <span class="grade-badge ${g.class}">${g.letter}</span> — ${valid.length} matière(s) validée(s)</div>
+                    <div class="result-hero-detail">Coche "Examen à venir" sur les matières restantes, puis clique <strong>Synchroniser</strong>.</div>
+                `;
+                return;
+            }
+
+            const neededTotal = target * futureCredits;
+            const neededFromRem = neededTotal - weightedSum;
+            const neededPerCourse = remTotalCredits > 0 ? neededFromRem / remTotalCredits : 0;
+            const neededFixed = remCourses > 0 ? neededFromRem / remCourses : 0;
+
+            const maxPossible = weightedSum + (remTotalCredits * 20);
+            const maxAvg = futureCredits > 0 ? maxPossible / futureCredits : 0;
+            const isPossible = neededPerCourse <= 20 && neededPerCourse >= 0;
+
+            if (isPossible) {
+                hero.className = 'goal-result-hero';
+                hero.innerHTML = `
+                    <div class="result-hero-title success">✅ Tu peux y arriver !</div>
+                    <div class="result-hero-big success">${neededPerCourse.toFixed(2)}<span style="font-size:1.2rem;color:var(--text-muted)"> / 20</span></div>
+                    <div class="result-hero-sub">Moyenne nécessaire dans tes <strong>${remCourses}</strong> matières restantes pour atteindre <strong>${target.toFixed(2)}/20</strong></div>
+                    <div class="result-hero-detail">
+                        Soit <span>${neededFixed.toFixed(2)}</span> pts/matière (non pondéré) — 
+                        Total : <span>${neededFromRem.toFixed(2)}</span> pts sur <span>${remTotalCredits}</span> crédits restants
+                    </div>
+                `;
+            } else {
+                hero.className = 'goal-result-hero';
+                hero.innerHTML = `
+                    <div class="result-hero-title danger">❌ Impossible</div>
+                    <div class="result-hero-big danger">${maxAvg.toFixed(2)}<span style="font-size:1.2rem;color:var(--text-muted)"> / 20 max</span></div>
+                    <div class="result-hero-sub">Même avec 20/20 partout, tu ne pourras pas atteindre <strong>${target.toFixed(2)}/20</strong></div>
+                    <div class="result-hero-detail">Baisse ton objectif ou améliore tes notes actuelles.</div>
+                `;
+            }
+        }
+
+        // Enregistrement du service worker pour le mode hors-ligne (PWA)
+        if ('serviceWorker' in navigator) {
+            window.addEventListener('load', () => {
+                navigator.serviceWorker.register('service-worker.js').catch(() => {});
+            });
+        }
+
+        init();
+    </script>
+</body>
+</html>
